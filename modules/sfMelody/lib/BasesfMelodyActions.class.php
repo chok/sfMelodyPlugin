@@ -20,8 +20,20 @@ class BasesfMelodyActions extends sfMelodyBaseActions
   {
     $melody = $this->getMelody();
 
+    $callback = $this->getCallback();
+
+    if(is_null($this->getCode()))
+    {
+      $this->redirect($callback);
+    }
+
     $melody->setCallback('@melody_access?service='.$melody->getName());
     $access_token = $melody->getAccessToken($this->getCode());
+
+    if(is_null($access_token) || !$access_token->isValidToken())
+    {
+      $this->redirect($callback);
+    }
 
     $melody->setToken($access_token);
 
@@ -87,6 +99,7 @@ class BasesfMelodyActions extends sfMelodyBaseActions
     }
 
     $this->getUser()->addToken($access_token);
+    $this->setCallback($callback);
 
     $this->redirect($this->getCallback());
   }
